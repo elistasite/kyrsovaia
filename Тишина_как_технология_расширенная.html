@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.className+=" js";</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тишина как технология: история одной курсовой</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2fb;--panel:#fff;--ink:#14204a;--mute:#53608a;--line:#ccd5ee;
+  --speech:#d9810f;--noise:#0a8fb0;--accent:#3a46d8;--good:#0f8a4f;--bad:#c62f4a;
+  --display:"Unbounded","Arial Black",system-ui,sans-serif;--sans:"Onest",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  color-scheme:light;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1a38;--panel:#172450;--ink:#eaf0ff;--mute:#9fb0dc;--line:#2a3a74;--speech:#ffb84d;--noise:#3fd6ee;--accent:#8e9bff;--good:#4fd68f;--bad:#ff7d93;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#0f1a38;--panel:#172450;--ink:#eaf0ff;--mute:#9fb0dc;--line:#2a3a74;--speech:#ffb84d;--noise:#3fd6ee;--accent:#8e9bff;--good:#4fd68f;--bad:#ff7d93;color-scheme:dark;}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 var(--sans);overflow-x:hidden}
+.wrap{max-width:940px;margin:0 auto;padding:0 20px}
+button{font-family:inherit}
+#prog{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:4px;z-index:50;background:linear-gradient(90deg,var(--speech),var(--accent),var(--noise));transform:scaleX(0);transform-origin:0 50%}
+
+/* nav */
+.nav{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);z-index:40;transform:translateY(-110%);transition:transform .4s;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:4px}
+.nav.show{transform:none}
+.nav .in{display:flex;gap:4px;align-items:center;max-width:1100px;margin:0 auto;padding:6px 14px;overflow-x:auto;scrollbar-width:none}
+.nav .in::-webkit-scrollbar{display:none}
+.nav a{white-space:nowrap;color:var(--mute);text-decoration:none;font-size:14px;font-weight:500;padding:8px 12px;border-radius:999px;transition:.2s}
+.nav a:hover,.nav a.cur{color:var(--ink);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.nav .sp{flex:1;min-width:8px}
+.ib{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:17px;cursor:pointer;display:grid;place-items:center;transition:.2s}
+.ib:hover{border-color:var(--accent)}
+.ib[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.ib:focus-visible,.btn:focus-visible,.chip:focus-visible,.shield:focus-visible,.hb:focus-visible,.nav a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* hero (always dark) */
+.hero{position:relative;min-height:100svh;background:#0a1230;color:#eaf0ff;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero .in{position:relative;padding:0 20px 72px;max-width:940px;margin:0 auto;width:100%}
+.kick{font-size:15px;color:#9fb0dc;margin:0 0 18px;opacity:0;animation:up .8s .2s forwards}
+h1{font:700 clamp(40px,10vw,92px)/1.02 var(--display);margin:0 0 20px;letter-spacing:-.03em}
+h1 span{display:inline-block;opacity:0;transform:translateY(40px) rotate(3deg);animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
+h1 span:nth-child(1){animation-delay:.35s}h1 span:nth-child(2){animation-delay:.55s}h1 span:nth-child(3){animation-delay:.75s}
+.lead{font-size:clamp(18px,3vw,22px);max-width:30em;color:#c5d1f2;margin:0 0 12px;opacity:0;animation:up .9s 1.1s forwards}
+.epi{font:500 15px/1.5 var(--sans);font-style:italic;color:#ffb84d;margin:0 0 26px;max-width:34em;opacity:0;animation:up .9s 1.2s forwards}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.shield,.hb{font:700 16px var(--sans);border:0;border-radius:999px;padding:14px 26px;min-height:48px;cursor:pointer;opacity:0;transition:transform .2s}
+.shield{color:#0a1230;background:#ffb84d;animation:up .9s 1.3s forwards,beat 2.4s 2.4s infinite}
+.shield[aria-pressed="true"]{background:#3fd6ee;animation:none;opacity:1}
+.hb{color:#eaf0ff;background:rgba(255,255,255,.08);border:1px solid rgba(234,240,255,.35);animation:up .9s 1.45s forwards;text-decoration:none;display:inline-flex;align-items:center}
+.hb:hover,.shield:hover{transform:translateY(-2px)}
+.hb[aria-pressed="true"]{background:#3fd6ee;color:#0a1230;border-color:#3fd6ee;opacity:1}
+.hstats{display:flex;flex-wrap:wrap;gap:8px 30px;margin-top:30px;color:#9fb0dc;font-size:14px;opacity:0;animation:up .9s 1.6s forwards}
+.hstats b{color:#ffb84d;font:700 22px var(--display);margin-right:6px}
+.cue{position:absolute;right:22px;bottom:22px;width:2px;height:48px;background:linear-gradient(#eaf0ff,transparent);animation:cue 1.8s infinite}
+@keyframes up{to{opacity:1;transform:none}}
+@keyframes beat{0%,100%{box-shadow:0 0 0 0 rgba(255,184,77,.55)}60%{box-shadow:0 0 0 18px rgba(255,184,77,0)}}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+section{padding:96px 0 0}
+#path{overflow-x:clip}
+h2{font:700 clamp(24px,5vw,38px)/1.15 var(--display);margin:0 0 14px;letter-spacing:-.02em}
+h2 small{display:block;font:500 13px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.sub{color:var(--mute);max-width:38em;margin:0 0 30px}
+p{margin:0 0 14px}
+.rv{transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.js .rv{opacity:0;transform:translateY(34px)}
+.js .rv.in{opacity:1;transform:none}
+
+/* generic ui */
+.btn{font:700 15px var(--sans);color:#fff;background:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:11px 20px;min-height:44px;cursor:pointer;transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{font:500 14px var(--sans);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer;transition:.25s}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.card0{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.tag{display:inline-block;font:700 12px var(--sans);letter-spacing:.04em;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.tag.hi{color:var(--bad);border-color:var(--bad)}.tag.mid{color:var(--speech);border-color:var(--speech)}.tag.lo{color:var(--good);border-color:var(--good)}
+.note{font-size:14px;color:var(--mute)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.tbl table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+.tbl th,.tbl td{padding:9px 12px;text-align:center;border-bottom:1px solid var(--line)}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl th{font-weight:700;color:var(--mute);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.neg{color:var(--good)}
+.tbl td.hot{color:var(--bad);font-weight:700}
+
+/* manifest */
+.man{font:700 clamp(26px,5.6vw,50px)/1.25 var(--display);letter-spacing:-.02em;margin:0 0 36px}
+.man i{font-style:normal;opacity:.16;transition:opacity .25s}.man i.lit{opacity:1}
+.man2{font-size:19px;max-width:34em;color:var(--mute)}
+.man2 b{color:var(--ink)}
+
+/* voice */
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:22px}
+.spec{position:relative;height:46px;border-radius:10px;background:var(--line);overflow:hidden;margin:18px 0 6px}
+.spec .band{position:absolute;top:0;bottom:0;left:23.9%;width:52.7%;background:linear-gradient(90deg,var(--speech),var(--accent));opacity:.9}
+.spec .mk{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.5}
+.ticks{position:relative;height:20px;font-size:12px;color:var(--mute)}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.meter{height:16px;border-radius:9px;background:var(--line);overflow:hidden;margin:14px 0 10px}
+.meter b{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--noise),var(--speech),var(--bad));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:32px}
+.big2{font:700 34px/1 var(--display);color:var(--accent)}
+
+/* timeline */
+.tl{position:relative;margin-left:14px;padding-left:34px}
+.tl::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:3px;background:var(--line);border-radius:2px}
+.fill{position:absolute;left:0;top:6px;width:3px;height:0;background:linear-gradient(var(--speech),var(--accent));border-radius:2px}
+.step{position:relative;padding-bottom:30px}
+.step::before{content:"";position:absolute;left:-42px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:3px solid var(--line);transition:.4s}
+.step.on::before{border-color:var(--accent);background:var(--accent);transform:scale(1.25);box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 22%,transparent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;opacity:.25;transform:translateX(46px);transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.step.on .card{opacity:1;transform:none}
+.step h3{font:700 19px/1.3 var(--sans);margin:0 0 4px}.step p{margin:0;color:var(--mute)}
+.step .more{display:none;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);color:var(--ink)}
+.step.open .more{display:block}
+.step .tg{margin-top:10px;font:500 14px var(--sans);color:var(--accent);background:none;border:0;padding:6px 0;cursor:pointer;min-height:36px}
+.sn{font:700 12px var(--display);color:var(--accent);letter-spacing:.1em}
+
+/* channels */
+.cht{display:grid;gap:18px;grid-template-columns:1fr}
+.chdet h3{font:700 22px/1.25 var(--sans);margin:10px 0 10px}
+.kv{display:grid;gap:10px;margin:14px 0}
+.kv div{padding:12px 14px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent);border-radius:0 10px 10px 0}
+.kv span{display:block;font:700 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+
+/* lab */
+.lab{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;display:grid;gap:26px;grid-template-columns:1fr;overflow:hidden}
+@media(min-width:760px){.lab{grid-template-columns:200px 1fr}}
+.ringbox{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ring{width:170px;height:170px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:12;stroke-linecap:round}
+.ring .bg{stroke:var(--line)}.ring .fg{stroke:var(--accent);stroke-dasharray:339.3;stroke-dashoffset:339.3;transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1),stroke .5s}
+.pct{font:700 40px/1 var(--display);margin-top:-112px;margin-bottom:62px;position:relative}
+.ringbox small{color:var(--mute);text-align:center}
+.chs{display:grid;gap:9px;margin-bottom:16px}
+.ch{display:grid;grid-template-columns:130px 1fr 38px;gap:10px;align-items:center;font-size:14px}
+.tr{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.tr b{display:block;height:100%;width:0;border-radius:6px;transition:width .7s cubic-bezier(.2,.8,.2,1),background .5s}
+.ms{display:flex;flex-wrap:wrap;gap:8px}
+.msg{min-height:3.2em;margin:14px 0 0;font-weight:700}
+.rip{position:absolute;left:100px;top:110px;width:20px;height:20px;border:3px solid var(--noise);border-radius:50%;opacity:0;pointer-events:none}
+.lab.win .rip{animation:rip 1.8s ease-out}.lab.win .rip:nth-of-type(2){animation-delay:.25s}.lab.win .rip:nth-of-type(3){animation-delay:.5s}
+@keyframes rip{0%{transform:scale(.3);opacity:.9}100%{transform:scale(34);opacity:0}}
+.log{margin-top:12px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#0a1230;color:#c5d1f2;border-radius:10px;padding:12px 14px;min-height:60px;max-height:190px;overflow:auto}
+.log .ok{color:#4fd68f}.log .no{color:#ff7d93}
+.lab .tools{margin:16px 0 0}
+
+/* calc */
+.calc{display:grid;gap:20px;grid-template-columns:1fr}
+@media(min-width:800px){.calc{grid-template-columns:1fr 1fr}}
+.fbox{font:500 17px/1.7 ui-monospace,Menlo,Consolas,monospace;background:color-mix(in srgb,var(--accent) 8%,transparent);border-radius:10px;padding:12px 14px;overflow-x:auto}
+.bars2{display:grid;gap:10px;margin-top:12px}
+.b2{display:grid;grid-template-columns:62px 1fr 64px;gap:10px;align-items:center;font-size:13px}
+.b2 .st{display:grid;gap:3px}
+.b2 .st i{display:block;height:9px;border-radius:5px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.b2 .st i.s{background:var(--speech)}.b2 .st i.n{background:var(--noise)}
+.lg{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:10px}
+.lg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--speech)}
+.lg span+span::before{background:var(--noise)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:14px 0}
+.res div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--mute)}
+.res b{display:block;font:700 24px var(--display);color:var(--ink)}
+
+/* threats */
+.thr{display:grid;gap:12px}
+.tc{display:grid;grid-template-columns:1fr;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;animation:pop .4s ease}
+.tc h3{font:700 17px var(--sans);margin:0}.tc p{margin:0;color:var(--mute);font-size:15px}
+.tc .m{color:var(--ink)}
+
+/* budget */
+.bud{display:grid;gap:20px;grid-template-columns:1fr}
+@media(min-width:800px){.bud{grid-template-columns:1.15fr .85fr}}
+.bi{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);cursor:pointer;margin-bottom:8px;min-height:52px;transition:.2s}
+.bi:hover{border-color:var(--accent)}
+.bi .ck{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;color:transparent}
+.bi[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--panel))}
+.bi[aria-pressed="true"] .ck{background:var(--accent);border-color:var(--accent);color:#fff}
+.bi .t{flex:1;font-size:15px}.bi .s{font-weight:700;white-space:nowrap}
+.tot{position:sticky;top:76px;align-self:start}
+.tot .big2{font-size:clamp(30px,6vw,44px);margin:6px 0}
+.stack{display:flex;height:16px;border-radius:9px;overflow:hidden;background:var(--line);margin:14px 0}
+.stack i{display:block;height:100%;transition:width .5s}
+
+/* variants */
+.vtabs{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.vc{text-align:left;background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:18px;cursor:pointer;transition:.25s;font-size:15px}
+.vc:hover{transform:translateY(-4px)}
+.vc[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 10px 30px color-mix(in srgb,var(--accent) 22%,transparent)}
+.vc h3{font:700 18px var(--sans);margin:0 0 6px}
+.vc .cost{font:700 26px var(--display);color:var(--accent);margin:8px 0}
+.vc .vr{font-weight:700}
+.vc.rec .vr{color:var(--good)}.vc.bad .vr{color:var(--bad)}.vc.mid .vr{color:var(--speech)}
+.vcost{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:10px}.vcost i{display:block;height:100%;background:linear-gradient(90deg,var(--noise),var(--accent))}
+
+/* regime */
+.proto{display:grid;gap:8px;margin:0 0 16px}
+.pst{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);cursor:pointer;font-size:15px;transition:.2s;min-height:52px}
+.pst:hover{border-color:var(--accent)}
+.pst .n{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font:700 13px var(--sans)}
+.pst[aria-pressed="true"]{border-color:var(--good);background:color-mix(in srgb,var(--good) 9%,var(--panel))}
+.pst[aria-pressed="true"] .n{background:var(--good);border-color:var(--good);color:#fff}
+.rbar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.rbar i{display:block;height:100%;width:0;background:var(--good);transition:width .5s}
+.status{font:700 18px var(--sans);margin:12px 0}
+
+/* attest */
+.stp{display:flex;gap:6px;margin:0 0 18px}
+.stp i{flex:1;height:6px;border-radius:4px;background:var(--line);transition:.4s}
+.stp i.d{background:var(--accent)}
+
+/* plan */
+.plan{display:grid;gap:20px;grid-template-columns:1fr}
+@media(min-width:800px){.plan{grid-template-columns:1.1fr .9fr}}
+.plan svg{width:100%;height:auto;max-height:430px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.plan .hot circle{fill:var(--bg);stroke:var(--accent);stroke-width:2.5;transition:.2s}
+.plan .hot text{font:700 14px var(--sans);fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.plan .hot{cursor:pointer;outline:none}
+.plan .hot:hover circle,.plan .hot.sel circle,.plan .hot:focus-visible circle{fill:var(--accent)}
+.plan .hot:hover text,.plan .hot.sel text,.plan .hot:focus-visible text{fill:#fff}
+.plan .rl{font:500 11px var(--sans);fill:var(--mute);text-anchor:middle}
+
+/* norms / glossary / faq */
+details.dt{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:0 18px}
+details.dt summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:12px;min-height:48px;align-items:center}
+details.dt summary::-webkit-details-marker{display:none}
+details.dt summary::after{content:"+";font-size:22px;color:var(--accent);transition:.3s}
+details.dt[open] summary::after{transform:rotate(45deg)}
+details.dt div{padding:0 0 16px;color:var(--mute)}
+.search{width:100%;font:500 16px var(--sans);padding:13px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);margin-bottom:14px;min-height:48px}
+.search:focus{outline:3px solid var(--accent);outline-offset:1px}
+.gl{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.gl div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:15px;color:var(--mute)}
+.gl b{display:block;color:var(--accent);font-size:16px}
+
+/* quiz */
+.qz{min-height:300px}
+.qq{font:700 20px/1.35 var(--sans);margin:10px 0 18px}
+.qo{display:block;width:100%;text-align:left;padding:13px 16px;margin-bottom:8px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:16px;min-height:50px;transition:.2s}
+.qo:hover:not(:disabled){border-color:var(--accent)}
+.qo.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--bg))}
+.qo.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.qe{margin:10px 0;color:var(--mute);font-size:15px;min-height:2.6em}
+
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px}
+.num{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 16px;transition:transform .3s}
+.num:hover{transform:translateY(-6px)}
+.num b{display:block;font:700 46px/1 var(--display);color:var(--accent)}
+.num span{display:block;margin-top:8px;color:var(--mute);font-size:15px}
+
+/* world */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;min-height:150px;animation:pop .4s ease}
+.panel h3{font:700 20px/1.3 var(--sans);margin:0 0 8px}.panel p{margin:0;max-width:36em}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+
+/* conclusion */
+.cg{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.cg .card0 h3{font:700 18px var(--sans);margin:6px 0 8px}.cg .card0 p{color:var(--mute);margin:0;font-size:15px}
+.cg .card0 .sn{display:block}
+
+/* finale */
+.fin{position:relative;text-align:center;padding:130px 0 40px;overflow:hidden}
+.fin .r{position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px;border:2px solid var(--noise);border-radius:50%;opacity:0;animation:rr 5s infinite}
+.fin .r:nth-child(2){animation-delay:1.6s}.fin .r:nth-child(3){animation-delay:3.2s}
+@keyframes rr{0%{transform:scale(.4);opacity:.7}100%{transform:scale(9);opacity:0}}
+.fin p.big{position:relative;font:700 clamp(26px,6vw,54px)/1.2 var(--display);letter-spacing:-.02em;margin:0 0 18px}
+.fin p.sm{position:relative;color:var(--mute);max-width:32em;margin:0 auto 24px}
+.fin .row{position:relative;justify-content:center}
+footer{margin:56px 0 100px;padding-top:18px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer ol{padding-left:20px;margin:10px 0}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,40px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:500;font-size:15px;opacity:0;pointer-events:none;transition:.35s;z-index:60}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.fab{position:fixed;right:16px;bottom:16px;z-index:35;display:flex;flex-direction:column;gap:8px}
+.fab .ib{box-shadow:0 6px 20px rgba(10,18,48,.25)}
+.fab .top{opacity:0;pointer-events:none;transition:.3s}.fab .top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.kick,.lead,.epi,.shield,.hb,.hstats,h1 span{opacity:1;transform:none}.js .rv{opacity:1;transform:none}}
+@media print{.hero,.nav,.fab,#prog,.toast,.cue{display:none!important}.js .rv{opacity:1!important;transform:none!important}body{background:#fff}.card{opacity:1;transform:none}.step .more{display:block}section{padding-top:30px;break-inside:avoid-page}}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<nav class="nav" id="nav" aria-label="Разделы">
+  <div class="in">
+    <a href="#voice">Голос</a><a href="#path">Путь</a><a href="#channels">Каналы</a><a href="#lab">Щит</a><a href="#calc">Расчёт</a><a href="#threats">Угрозы</a><a href="#budget">Бюджет</a><a href="#variants">Варианты</a><a href="#regime">Режим</a><a href="#attest">Аттестация</a><a href="#measure">Измерения</a><a href="#quiz">Тест</a><a href="#gloss">Словарь</a>
+    <span class="sp"></span>
+    <button class="ib" id="thm" type="button" aria-label="Сменить тему" title="Светлая / тёмная тема">◐</button>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="cv" aria-hidden="true"></canvas>
+  <div class="in">
+    <p class="kick">Курсовая работа, 10.02.05, группа ОИ-4Б. Доржиев Данир Нимгирович</p>
+    <h1><span>Тишина</span> <span>как</span> <span>технология</span></h1>
+    <p class="lead">История курсовой о том, как сделать так, чтобы важный разговор остался в комнате. Включите щит и услышьте разницу.</p>
+    <p class="epi">«Голос не оставляет следов. Именно поэтому его так легко украсть и так важно защитить.»</p>
+    <div class="cta">
+      <button class="shield" id="nb" type="button" aria-pressed="false">Включить щит</button>
+      <button class="hb" id="sb" type="button" aria-pressed="false" title="Включите щит, чтобы услышать маскирующий шум">Звук: выкл</button>
+      <a class="hb" href="#lab">Собрать защиту сам</a>
+      <a class="hb" href="#path">Пройти путь работы</a>
+    </div>
+    <div class="hstats"><span><b>6</b>каналов утечки</span><span><b>7</b>мер защиты</span><span><b>525</b>тыс. руб. проект</span><span><b>30</b>страниц</span></div>
+  </div>
+  <div class="cue" aria-hidden="true"></div>
+</header>
+
+<div class="wrap">
+<section>
+  <p class="man" id="man">Каждый день за закрытыми дверями решают, кому достанется рынок, а кому нет. Всё это существует только в голосах. Защитить голос — значит защитить решение.</p>
+  <p class="man2 rv">У слова нет материального носителя. Оно рождается мгновенно и достаётся каждому, кто оказался в зоне слышимости. <b>Стены дрожат, стёкла поют, провода слушают.</b> Против этого у нас нет волшебной кнопки, зато есть инженерия: расчёт, шум, режим и дисциплина. Эта страница рассказывает, как из них складывается тишина.</p>
+</section>
+
+<section id="voice">
+  <h2 class="rv"><small>Что мы защищаем</small>Голос в цифрах</h2>
+  <p class="sub rv">Речь — единственный объект защиты, которого нельзя положить в сейф. Её можно только не выпустить из комнаты.</p>
+  <div class="vgrid rv">
+    <div class="card0"><div class="big2">100–10 000</div><p class="note">Гц — полный спектр речевого сигнала</p></div>
+    <div class="card0"><div class="big2">300–3400</div><p class="note">Гц — основная информативная часть, та самая телефонная полоса</p></div>
+    <div class="card0"><div class="big2">1 м</div><p class="note">расстояние, для которого приведены уровни громкости речи</p></div>
+    <div class="card0"><div class="big2">15–30 дБ</div><p class="note">на столько двери и окна изолируют хуже капитальной стены</p></div>
+  </div>
+  <div class="card0 rv">
+    <h3 style="margin:0 0 4px;font:700 19px var(--sans)">Где живёт смысл речи</h3>
+    <p class="note" style="margin:0">Логарифмическая шкала частот. Яркая полоса — 300–3400 Гц. Согласные, которые отвечают за разборчивость, лежат выше 1000 Гц и несут мало энергии, поэтому их легче всего «замаскировать».</p>
+    <div class="spec" aria-hidden="true"><div class="band"></div><div class="mk" style="left:50%"></div></div>
+    <div class="ticks" aria-hidden="true"><span style="left:0">100 Гц</span><span style="left:23.9%">300</span><span style="left:50%">1 кГц</span><span style="left:76.6%">3,4 к</span><span style="left:100%">10 кГц</span></div>
+  </div>
+  <div class="card0 rv" style="margin-top:14px">
+    <h3 style="margin:0 0 10px;font:700 19px var(--sans)">Насколько громко вы говорите?</h3>
+    <div class="row" id="vl" role="group" aria-label="Громкость речи"></div>
+    <div class="meter"><b id="vm"></b></div>
+    <p id="vt" aria-live="polite" style="margin:0;font-weight:700"></p>
+  </div>
+  <div class="card0 rv" style="margin-top:14px">
+    <h3 style="margin:0 0 4px;font:700 19px var(--sans)">Шум против речи</h3>
+    <p class="note" style="margin:0 0 6px">Сдвиньте ползунок: насколько маскирующий шум громче речи в точке возможного перехвата, Δ, дБ.</p>
+    <input type="range" id="dl" min="-10" max="20" value="0" aria-label="Превышение шума над речью, дБ">
+    <p class="big2" id="dv" style="margin:6px 0">Δ = 0 дБ</p>
+    <p id="dt" aria-live="polite" style="margin:0"></p>
+    <p class="note" style="margin:10px 0 0">Разборчивость — доля правильно воспринятых слогов, слов и фраз. Её оценивают формантным методом профессора Н. Б. Покровского. Проектный критерий работы — Δ = 10 дБ в каждой октавной полосе.</p>
+  </div>
+</section>
+
+<section id="path">
+  <h2 class="rv"><small>Хроника работы</small>Путь от пустой страницы до тридцати</h2>
+  <p class="sub rv">Шесть шагов. Линия растёт вместе с вашей прокруткой. Нажмите «Подробнее», чтобы заглянуть внутрь шага.</p>
+  <div class="row rv" style="margin-bottom:18px"><button class="btn ghost" id="tlAll" type="button">Раскрыть все шаги</button></div>
+  <div class="tl" id="tl"><div class="fill" id="fill"></div>
+    <div class="step"><div class="card"><span class="sn">ШАГ 1 ИЗ 6</span><h3>Тема и цель</h3><p>Понять, что нужно решить: подготовить переговорную комнату и обосновать, чем подавлять каналы утечки речи. Из этого выросли задачи и три главы.</p><div class="more"><p>Цель сформулирована так: разработать комплекс мер по подготовке защищённой переговорной комнаты и обосновать выбор методов и средств подавления каналов несанкционированного съёма речевой информации. Актуальность в том, что радиозакладки, диктофоны с голосовой активацией, контактные микрофоны и лазерный съём стали компактными, дешёвыми и доступными, а их применение не требует высокой квалификации.</p></div><button class="tg" type="button">Подробнее ↓</button></div></div>
+    <div class="step"><div class="card"><span class="sn">ШАГ 2 ИЗ 6</span><h3>Теория и нормативка</h3><p>Разобраться, как речь уходит из комнаты: по воздуху, вибрациям, стеклу, проводам и радио. Собрать законы, СТР-К, ГОСТы и учебники в список из 18 источников.</p><div class="more"><p>Правовая основа: 149-ФЗ, 98-ФЗ «О коммерческой тайне», Закон о государственной тайне № 5485-1, Указ № 188 о перечне конфиденциальных сведений и Доктрина информационной безопасности. Методическая основа — СТР-К, терминология — ГОСТ Р 50922-2006 и ГОСТ Р 51275-2006, звукоизоляция — СП 51.13330.2011. Из учебников — Бузов, Хорев, Торокин, Ярочкин и другие.</p></div><button class="tg" type="button">Подробнее ↓</button></div></div>
+    <div class="step"><div class="card"><span class="sn">ШАГ 3 ИЗ 6</span><h3>Методы защиты</h3><p>Сравнить пассивные меры (стены, двери, окна), активные (генераторы шума), фильтры, поиск закладок и режим.</p><div class="more"><p>Главный вывод главы: ни один метод в одиночку не закрывает все каналы. Закон массы даёт около 6 дБ изоляции при удвоении массы преграды. Активные методы создают шум в нескольких октавных полосах от 125 до 8000 Гц. А организационные меры нужны, чтобы техника вообще работала, как задумано.</p></div><button class="tg" type="button">Подробнее ↓</button></div></div>
+    <div class="step"><div class="card"><span class="sn">ШАГ 4 ИЗ 6</span><h3>Проект и расчёт</h3><p>Взять типовую комнату 6 × 4 × 3 м, составить модель угроз и посчитать нужный шум. Расчёт показал: слабые места — окно и обычная дверь.</p><div class="more"><p>Комната: 24 м², 72 м³, 8–10 участников, второй этаж, окно 2,4 × 1,5 м с видом на территорию, просматриваемую из соседнего здания, одинарная дверь 1,0 × 2,0 м в коридор. Расчёт выполнен в полосах 250, 500, 1000, 2000 и 4000 Гц по формулам Lп = Lв − R и Lш ≥ Lп + 10 дБ. Для обычной двери требуемый шум на 250 Гц достигает 50 дБ, и это неприемлемо для коридора.</p></div><button class="tg" type="button">Подробнее ↓</button></div></div>
+    <div class="step"><div class="card"><span class="sn">ШАГ 5 ИЗ 6</span><h3>Схемы и оформление</h3><p>Нарисовать схему каналов и план излучателей, оформить таблицы, содержание и поля по ГОСТ в Word.</p><div class="more"><p>В работе два рисунка (каналы утечки и размещение средств защиты), девять таблиц в основном тексте, два приложения: чек-лист контрольных мероприятий и порядок проведения конфиденциальных переговоров. Всё это можно потрогать ниже, на этой странице.</p></div><button class="tg" type="button">Подробнее ↓</button></div></div>
+    <div class="step"><div class="card"><span class="sn">ШАГ 6 ИЗ 6</span><h3>Доработка и проверка</h3><p>Добавить аттестацию помещения и методику измерений, сравнить три варианта защиты. Источники, расчёты и уникальность осталось проверить перед сдачей. Структуру и черновик я собирал вместе с ИИ-ассистентом.</p><div class="more"><p>Финальные разделы: порядок аттестации выделенного помещения (аттестат, как правило, действует не более трёх лет), методика инструментального контроля с шестью контрольными точками и сравнение трёх вариантов защиты: пассивного, активного и комбинированного.</p></div><button class="tg" type="button">Подробнее ↓</button></div></div>
+  </div>
+</section>
+
+<section id="channels">
+  <h2 class="rv"><small>Глава 1</small>Шесть дорог, по которым уходит голос</h2>
+  <p class="sub rv">Технический канал утечки — это объект разведки, физическая среда распространения сигнала и средства, которыми информацию добывают. Выберите канал и посмотрите, как он устроен и чем его закрывают.</p>
+  <div class="chips rv" id="cht" role="group" aria-label="Каналы утечки"></div>
+  <div class="card0 chdet" id="chd" aria-live="polite"></div>
+</section>
+
+<section id="lab">
+  <h2 class="rv"><small>Интерактив</small>Защити комнату сам</h2>
+  <p class="sub rv">Это учебная модель по мотивам проекта. Включайте меры и смотрите, как закрываются каналы утечки. Затем запустите «попытку съёма» и проверьте щит в деле.</p>
+  <div class="lab rv" id="lab2">
+    <i class="rip"></i><i class="rip"></i><i class="rip"></i>
+    <div class="ringbox"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" id="fg" cx="60" cy="60" r="54"/></svg><div class="pct" id="pct">0%</div><small>общая защищённость</small></div>
+    <div><div class="chs" id="chs"></div><div class="ms" id="ms" role="group" aria-label="Меры защиты"></div>
+      <div class="row tools"><button class="btn ghost" id="pAll" type="button">Включить всё</button><button class="btn ghost" id="pNone" type="button">Сбросить</button><button class="btn ghost" id="pRnd" type="button">Случайный набор</button><button class="btn" id="pAtk" type="button">Попытка съёма ▶</button></div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <div class="log" id="log" aria-live="polite">Журнал попыток съёма пуст.</div>
+      <p class="note" style="margin:8px 0 0">Значения мер условные, это учебная модель, а не паспорт оборудования. Шанс перехвата по каналу = 100 − защищённость канала.</p>
+    </div>
+  </div>
+</section>
+
+<section id="calc">
+  <h2 class="rv"><small>Глава 3 · расчёт</small>Математика тишины</h2>
+  <p class="sub rv">Здесь то самое сердце проекта: формулы (1)–(3) из работы с живыми значениями из таблиц 4 и 5. Выберите частоту и элемент ограждения и увидите, сколько шума нужно, чтобы речь стала бесполезной.</p>
+  <div class="calc rv">
+    <div class="card0">
+      <h3 style="margin:0 0 10px;font:700 19px var(--sans)">Уровни речи и шума в контрольной точке</h3>
+      <p class="note" style="margin:0 0 6px">Частота, Гц</p><div class="row" id="cf"></div>
+      <p class="note" style="margin:14px 0 6px">Элемент ограждения</p><div class="row" id="ce"></div>
+      <div class="fbox" id="cfm"></div>
+      <div class="res" id="cr"></div>
+      <p id="cv2" style="margin:0;font-weight:700" aria-live="polite"></p>
+    </div>
+    <div class="card0">
+      <h3 style="margin:0 0 4px;font:700 19px var(--sans)">Профиль по всем частотам</h3>
+      <div class="bars2" id="cb"></div>
+      <div class="lg"><span>речь за преградой Lп</span><span>нужный шум Lш</span></div>
+      <p class="note" style="margin:12px 0 0">Отрицательные значения: речь за преградой тише порога. Масштаб полос — от 0 до 60 дБ.</p>
+    </div>
+  </div>
+  <div class="card0 rv" style="margin-top:20px">
+    <h3 style="margin:0 0 4px;font:700 19px var(--sans)">Слабое звено в стене: формула (1)</h3>
+    <p class="note" style="margin:0 0 12px">Общая звукоизоляция составной преграды: R = 10·lg [ΣS / Σ(Si·10<sup>−0,1·Ri</sup>)]. Площадь преграды 18 м². Измените размер двери или окна и посмотрите, как мало надо слабому месту, чтобы испортить капитальную стену. Расчёт на выбранной выше частоте.</p>
+    <div class="row" id="wm"></div>
+    <label class="note" for="wa" style="display:block;margin-top:14px">Площадь слабого элемента: <b id="wav"></b> м²</label>
+    <input type="range" id="wa" min="0.5" max="6" step="0.1" value="2">
+    <div class="res" id="wr"></div>
+    <p id="wt" style="margin:0" aria-live="polite"></p>
+  </div>
+  <div class="row rv" style="margin:18px 0 10px"><button class="btn ghost" id="t5b" type="button" aria-expanded="false">Показать таблицу 5 целиком</button></div>
+  <div class="tbl rv" id="t5" hidden></div>
+</section>
+
+<section id="threats">
+  <h2 class="rv"><small>Модель угроз</small>Кто и как может слушать</h2>
+  <p class="sub rv">Таблица 3 из работы. Вероятность оценена экспертно с учётом доступности средств съёма и расположения помещения.</p>
+  <div class="chips rv" id="thf" role="group" aria-label="Фильтр по вероятности"></div>
+  <div class="thr" id="thr"></div>
+</section>
+
+<section id="budget">
+  <h2 class="rv"><small>Таблица 7</small>Сколько стоит тишина</h2>
+  <p class="sub rv">Ориентировочные затраты на создание комнаты. Соберите свой бюджет или нажмите «Этап 1» и «Всё», чтобы увидеть поэтапную реализацию.</p>
+  <div class="row rv" style="margin-bottom:14px"><button class="btn ghost" id="bS1" type="button">Этап 1</button><button class="btn ghost" id="bAll" type="button">Всё, как в проекте</button><button class="btn ghost" id="bNone" type="button">Очистить</button></div>
+  <div class="bud rv"><div id="bl"></div>
+    <div class="card0 tot"><span class="note">Выбранные статьи</span><div class="big2" id="bt">0 ₽</div><div class="stack" id="bst" aria-hidden="true"></div><p class="note" id="bn" style="margin:0" aria-live="polite"></p></div>
+  </div>
+  <p class="note rv" style="margin-top:12px">Суммы — усреднённые порядки величин, их нужно уточнять по коммерческим предложениям. Раскладка «Этап 1» учебная: в работе сказано, что сначала ставят дверь, систему зашумления и вводят организационные меры, а потом добавляют остекление и средства контроля.</p>
+</section>
+
+<section id="variants">
+  <h2 class="rv"><small>Таблица 8</small>Три пути и один выбор</h2>
+  <p class="sub rv">Только пассивные меры, только активные или комбинация. Нажмите на вариант, чтобы прочитать, почему он прошёл или не прошёл.</p>
+  <div class="vtabs rv" id="vt2"></div>
+  <div class="card0 rv" id="vd" style="margin-top:14px" aria-live="polite"></div>
+</section>
+
+<section id="regime">
+  <h2 class="rv"><small>Режим и дисциплина</small>Протокол перед переговорами</h2>
+  <p class="sub rv">Техника без режима — дорогая декорация. Пройдите порядок из приложения Б: отмечайте шаги по очереди, как это делает сотрудник службы безопасности.</p>
+  <div class="proto rv" id="pr"></div>
+  <div class="rbar rv"><i id="prb"></i></div>
+  <p class="status" id="prs" aria-live="polite"></p>
+  <div class="row rv"><button class="btn ghost" id="prR" type="button">Начать заново</button></div>
+  <h3 class="rv" style="font:700 22px var(--sans);margin:40px 0 6px">Чек-лист контроля (приложение А)</h3>
+  <p class="sub rv" style="margin-bottom:14px">Кто и как часто проверяет комнату. Отфильтруйте по ответственному.</p>
+  <div class="chips rv" id="cl" role="group" aria-label="Ответственный"></div>
+  <div class="tbl rv"><table><thead><tr><th>№</th><th>Контрольное мероприятие</th><th>Периодичность</th><th>Ответственный</th></tr></thead><tbody id="clb"></tbody></table></div>
+</section>
+
+<section id="attest">
+  <h2 class="rv"><small>Глава 3 · аттестация</small>От помещения к аттестату</h2>
+  <p class="sub rv">Аттестация подтверждает документами, что помещение соответствует требованиям защиты. Её проводят организации с лицензией и аккредитацией, а сам аттестат, как правило, действует не более трёх лет. Листайте этапы.</p>
+  <div class="card0 rv"><div class="stp" id="as"></div><span class="sn" id="an"></span><h3 id="at" style="font:700 22px var(--sans);margin:6px 0 8px"></h3><p id="ad" style="color:var(--mute)" aria-live="polite"></p>
+    <div class="row"><button class="btn ghost" id="aP" type="button">← Назад</button><button class="btn" id="aN" type="button">Дальше →</button></div></div>
+  <h3 class="rv" style="font:700 20px var(--sans);margin:30px 0 10px">Комплект документов к аттестации</h3>
+  <div class="proto rv" id="kd"></div>
+  <p class="note" id="kds" aria-live="polite"></p>
+</section>
+
+<section id="measure">
+  <h2 class="rv"><small>Таблица 9</small>Измерить, а не поверить</h2>
+  <p class="sub rv">Расчёт обещает защиту, измерение её доказывает. Нажмите на точку на плане и посмотрите, что и как в ней измеряют. Вид сверху: сверху наружная стена с окном, снизу стена с дверью в коридор.</p>
+  <div class="plan rv">
+    <svg viewBox="0 0 360 300" role="group" aria-label="План комнаты с контрольными точками">
+      <rect x="70" y="70" width="220" height="150" rx="3" fill="none" stroke="currentColor" stroke-width="4" style="color:var(--ink)"/>
+      <rect x="130" y="66" width="100" height="8" fill="var(--noise)"/><text class="rl" x="180" y="58">окно 2,4 м</text>
+      <rect x="140" y="216" width="40" height="8" fill="var(--speech)"/><text class="rl" x="160" y="240">дверь</text>
+      <text class="rl" x="180" y="148" style="font-size:13px">переговорная 6 × 4 м</text>
+      <text class="rl" x="40" y="148">офис</text><text class="rl" x="326" y="148">офис</text>
+      <g id="hp"></g>
+    </svg>
+    <div class="card0" id="pd" aria-live="polite"></div>
+  </div>
+  <div class="card0 rv" style="margin-top:20px"><h3 style="margin:0 0 8px;font:700 19px var(--sans)">Как проходит измерение</h3>
+    <p style="color:var(--mute)">В комнате у стола воспроизводится тестовый сигнал уровня обычной речи (имитатор речи или генератор розового шума). В каждой точке в октавных полосах 250–4000 Гц сначала измеряют тестовый сигнал при выключенном зашумлении, затем шум при включённой системе без сигнала. Проверяют критерий Lш ≥ Lп + 10 дБ. Замеры повторяют не менее трёх раз и усредняют.</p>
+    <p style="color:var(--mute);margin:0">Нужны: шумомер-анализатор с октавными фильтрами, виброакселерометр и анализатор спектра. Если критерий не выполнен, правят эквалайзер генератора, двигают излучатели или усиливают пассивную защиту и меряют заново. Итог — протокол, который хранится вместе с техническим паспортом.</p></div>
+</section>
+
+<section>
+  <h2 class="rv"><small>Итоги</small>Работа в цифрах</h2>
+  <div class="nums rv" id="nums">
+    <div class="num"><b data-to="30">0</b><span>страниц</span></div>
+    <div class="num"><b data-to="18">0</b><span>источников</span></div>
+    <div class="num"><b data-to="10">0</b><span>таблиц</span></div>
+    <div class="num"><b data-to="6">0</b><span>каналов утечки</span></div>
+    <div class="num"><b data-to="7">0</b><span>мер в проекте</span></div>
+  </div>
+</section>
+
+<section id="norms">
+  <h2 class="rv"><small>Право и стандарты</small>На чём стоит защита</h2>
+  <p class="sub rv">Нормативная база регулярно обновляется, поэтому перед реальным проектом редакции документов и требования ФСТЭК России нужно перепроверять.</p>
+  <div class="rv" id="nm"></div>
+</section>
+
+<section>
+  <h2 class="rv"><small>Мир сегодня</small>Мир, в котором эта работа нужна</h2>
+  <p class="sub rv">Угрозы стали дешевле и ближе. Выберите тему.</p>
+  <div class="chips rv" id="chips" role="group" aria-label="Темы"></div>
+  <div class="panel rv" id="panel" aria-live="polite"></div>
+</section>
+
+<section id="quiz">
+  <h2 class="rv"><small>Проверь себя</small>Тест по курсовой</h2>
+  <p class="sub rv">Шесть вопросов. Ответы лежат в тексте этой страницы.</p>
+  <div class="card0 qz rv" id="qz"></div>
+</section>
+
+<section id="gloss">
+  <h2 class="rv"><small>Словарь</small>Определения и сокращения</h2>
+  <input class="search rv" id="gs" type="search" placeholder="Поиск: ВТСС, СТР-К, Rw…" aria-label="Поиск по словарю">
+  <div class="gl rv" id="gl"></div>
+</section>
+
+<section id="end">
+  <h2 class="rv"><small>Заключение</small>Что мы выяснили</h2>
+  <div class="cg rv">
+    <div class="card0"><span class="sn">I</span><h3>Угрозы не только экзотические</h3><p>Опасны не только сложные средства съёма. Обычный смартфон участника переговоров способен записать и передать звук, поэтому шкаф для телефонов — самая простая и самая важная мера.</p></div>
+    <div class="card0"><span class="sn">II</span><h3>Только комплексно</h3><p>Надёжная защита достигается лишь сочетанием звукоизоляции слабых мест, активного виброакустического зашумления, фильтрации линий, поиска закладок и режимных мероприятий.</p></div>
+    <div class="card0"><span class="sn">III</span><h3>Слабые звенья — окно и дверь</h3><p>Расчёт показал: малая по площади, но слабая дверь способна свести на нет изоляцию капитальной стены. Поэтому дверь меняют, а стекло зашумляют.</p></div>
+    <div class="card0"><span class="sn">IV</span><h3>Около 525 тысяч рублей</h3><p>Столько стоит комбинированный вариант. Это существенно меньше возможного ущерба от утечки сведений о стратегических планах, сделках или персональных данных.</p></div>
+    <div class="card0"><span class="sn">V</span><h3>Польза на практике</h3><p>Результаты можно использовать при подготовке выделенных помещений организации к аттестации.</p></div>
+    <div class="card0"><span class="sn">VI</span><h3>Что дальше</h3><p>Развитие темы: инструментальные методы оценки защищённости, цифровые системы маскирования и мониторинг состояния помещения в режиме реального времени.</p></div>
+  </div>
+</section>
+
+<div class="fin">
+  <i class="r"></i><i class="r"></i><i class="r"></i>
+  <p class="big">Лучшая защита та, о которой никто не узнает.</p>
+  <p class="sm">Разговор прошёл, решение принято, а за стеной остался только шум. Ради этой тишины и написана работа.</p>
+  <div class="row"><button class="btn" id="cq" type="button">Скопировать цитату</button><button class="btn ghost" id="sh" type="button">Поделиться страницей</button><button class="btn ghost" id="pr2" type="button">Печать / PDF</button><button class="btn ghost" id="rp" type="button">Пройти путь заново ↑</button></div>
+</div>
+<footer>
+  <p>Основано на курсовой работе «Подготовка защищённых переговорных комнат: подавление каналов несанкционированного съёма речевой информации». Элиста, 2026.</p>
+  <details class="dt" style="margin-top:12px"><summary>Список использованных источников (18)</summary><div><ol id="src"></ol></div></details>
+  <p style="margin-top:14px">Учебная интерактивная модель. Числа в лаборатории щита условны и не заменяют паспорта сертифицированного оборудования и аттестационных измерений.</p>
+</footer>
+</div>
+<div class="fab"><button class="ib top" id="up" type="button" aria-label="Наверх" title="Наверх">↑</button></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s);},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s));};
+  var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var toastEl=$("#toast"),tt=null;
+  function toast(m){toastEl.textContent=m;toastEl.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toastEl.classList.remove("show");},2600);}
+  function sg(n){return (n<0?"−":"")+Math.abs(n);}
+  function f1(n){return n.toFixed(1).replace(".",",");}
+  function mk(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+  function pressed(bs,i){bs.forEach(function(b,j){b.setAttribute("aria-pressed",j===i?"true":"false");});}
+  function chipRow(host,labels,onPick,start){var bs=labels.map(function(l,i){var b=mk("button","chip",l);b.type="button";b.setAttribute("aria-pressed","false");b.addEventListener("click",function(){pressed(bs,i);onPick(i);});host.appendChild(b);return b;});pressed(bs,start);onPick(start);return bs;}
+
+  /* ---------- hero particles (2D fallback) ---------- */
+  var cv=$("#cv"),ctx=cv.getContext("2d"),W,H,shield=false,ps=[];
+  function size(){var d=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);ctx.fillStyle="#0a1230";ctx.fillRect(0,0,W,H);}
+  function spawn(){var my=H*0.36;ps.push({x:18,y:my+(Math.random()-.5)*90,vx:1.6+Math.random()*2.2,vy:0,t:Math.random()*6,k:"s",pass:Math.random()<.16,a:1,r:1.6+Math.random()*1.8});}
+  function frame(){
+    var wx=W*0.58,my=H*0.36;
+    ctx.fillStyle="rgba(10,18,48,.22)";ctx.fillRect(0,0,W,H);
+    if(ps.length<420&&Math.random()<.9)spawn();
+    if(shield&&Math.random()<.9)ps.push({x:wx+10+Math.random()*(W-wx),y:my+(Math.random()-.5)*180,vx:0,vy:0,t:0,k:"n",a:.9,r:1.4+Math.random()*1.6,life:50+Math.random()*40});
+    for(var i=ps.length-1;i>=0;i--){var p=ps[i];
+      if(p.k==="n"){p.x+=(Math.random()-.5)*7;p.y+=(Math.random()-.5)*7;p.life--;p.a=Math.min(.9,p.life/40);if(p.life<=0){ps.splice(i,1);continue;}ctx.fillStyle="rgba(63,214,238,"+p.a+")";}
+      else{p.t+=.09;p.x+=p.vx;p.y+=Math.sin(p.t)*.9+p.vy;
+        if(p.vx>0&&p.x>=wx-6&&p.x<wx+6&&!p.crossed){p.crossed=true;if(!p.pass){p.vx=-p.vx*.5;p.a=.6;}else{p.vx*=.7;}}
+        if(p.crossed&&p.pass){if(shield){p.y+=(Math.random()-.5)*14;p.a-=.03;}else p.a=Math.max(.35,p.a-.002);}
+        if(p.vx<0)p.a-=.012;
+        if(p.x>W||p.a<=0||p.x<-10){ps.splice(i,1);continue;}
+        ctx.fillStyle="rgba(255,184,77,"+Math.max(p.a,0)+")";}
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill();}
+    ctx.fillStyle="#eaf0ff";ctx.fillRect(wx-5,H*0.1,10,H*0.52);
+    ctx.fillStyle="#ffb84d";ctx.beginPath();ctx.arc(14,my,9,0,6.283);ctx.fill();
+    if(!reduce&&!window.__gl)requestAnimationFrame(frame);}
+  size();window.addEventListener("resize",size);
+  if(reduce){for(var q=0;q<260;q++){spawn();ps[ps.length-1].x=Math.random()*W*0.58;}frame();}else frame();
+
+  /* ---------- shield button + sound ---------- */
+  var nb=$("#nb"),sb=$("#sb"),ac=null,gn=null,sndOn=false;
+  function buildNoise(){
+    var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+    ac=new AC();var len=ac.sampleRate*3,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+    var b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+    for(var i=0;i<len;i++){var w=Math.random()*2-1;b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;d[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.11;b6=w*.115926;}
+    var s=ac.createBufferSource();s.buffer=buf;s.loop=true;
+    var lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;
+    gn=ac.createGain();gn.gain.value=0;s.connect(lp);lp.connect(gn);gn.connect(ac.destination);s.start();return true;}
+  function syncSound(){if(!ac||!gn)return;gn.gain.setTargetAtTime(sndOn&&shield?0.22:0,ac.currentTime,0.15);}
+  function setShield(v){shield=v;nb.setAttribute("aria-pressed",v);nb.textContent=v?"Щит включён":"Включить щит";syncSound();if(reduce){size();frame();}}
+  nb.addEventListener("click",function(){setShield(!shield);});
+  sb.addEventListener("click",function(){
+    try{
+      sndOn=!sndOn;
+      if(sndOn&&!ac&&!buildNoise()){sndOn=false;toast("Браузер не поддерживает звук");return;}
+      if(ac&&ac.state==="suspended")ac.resume();
+      sb.setAttribute("aria-pressed",sndOn);sb.textContent=sndOn?"Звук: вкл":"Звук: выкл";
+      syncSound();
+      if(sndOn&&!shield)toast("Теперь включите щит, и шум зазвучит");
+    }catch(e){sndOn=false;toast("Не удалось включить звук");}
+  });
+
+  /* ---------- theme ---------- */
+  var dm=window.matchMedia("(prefers-color-scheme: dark)");
+  $("#thm").addEventListener("click",function(){var cur=document.documentElement.getAttribute("data-theme")||(dm.matches?"dark":"light");document.documentElement.setAttribute("data-theme",cur==="dark"?"light":"dark");});
+
+  /* ---------- scroll effects ---------- */
+  var prog=$("#prog"),man=$("#man"),tl=$("#tl"),fill=$("#fill"),nav=$("#nav"),up=$("#up");
+  var words=man.textContent.split(" ");man.innerHTML=words.map(function(w){return "<i>"+w+"</i>";}).join(" ");
+  var wi=$$("i",man),steps=$$(".step",tl),links=$$("#nav a"),tg=links.map(function(a){return $(a.getAttribute("href"));});
+  function onS(){
+    var h=document.documentElement,max=h.scrollHeight-window.innerHeight,vh=window.innerHeight;
+    prog.style.transform="scaleX("+(max>0?Math.min(1,window.scrollY/max):0)+")";
+    var r=man.getBoundingClientRect(),p=Math.max(0,Math.min(1,(vh*0.85-r.top)/(r.height+vh*0.3)));
+    wi.forEach(function(el,i){el.classList.toggle("lit",i<p*wi.length*1.05);});
+    var t=tl.getBoundingClientRect(),m=vh*0.6;fill.style.height=Math.max(0,Math.min(t.height-12,m-t.top-6))+"px";
+    steps.forEach(function(s){s.classList.toggle("on",s.getBoundingClientRect().top<m);});
+    nav.classList.toggle("show",window.scrollY>vh*0.75);up.classList.toggle("show",window.scrollY>vh);
+    var cur=-1;tg.forEach(function(el,i){var b=el.getBoundingClientRect();if(b.top<=150&&b.bottom>150)cur=i;});
+    links.forEach(function(a,i){a.classList.toggle("cur",i===cur);});}
+  window.addEventListener("scroll",onS,{passive:true});window.addEventListener("resize",onS);onS();
+  up.addEventListener("click",function(){window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});});
+
+  /* reveal */
+  var rvs=$$(".rv");
+  if("IntersectionObserver" in window){var rio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");rio.unobserve(e.target);}});},{threshold:.08});rvs.forEach(function(e){rio.observe(e);});}
+  else rvs.forEach(function(e){e.classList.add("in");});
+
+  /* ---------- voice ---------- */
+  var VL=[["Обычный разговор","60–65 дБ",62,"Обычный разговор на расстоянии одного метра. Именно для такого уровня считался проект."],["Повышенный голос","70–75 дБ",74,"Чем громче говорят, тем выше уровень речи у ограждения Lв, а значит и за ним. Требования к шуму растут."],["Крик","свыше 80 дБ",88,"На такой громкости запас защиты тает. Поэтому режим и дисциплина в комнате важны не меньше техники."]];
+  chipRow($("#vl"),VL.map(function(v){return v[0]+" · "+v[1];}),function(i){$("#vm").style.width=VL[i][2]+"%";$("#vt").textContent=VL[i][3];},0);
+  function dUp(){var d=+$("#dl").value,t;
+    $("#dv").textContent="Δ = "+(d>0?"+":d<0?"−":"")+Math.abs(d)+" дБ";
+    if(d<0)t="Речь громче шума. Разобрать разговор можно, защита не работает.";
+    else if(d<10)t="Шум почти сравнялся с речью, но запаса мало. Проектный критерий (10 дБ) пока не выполнен.";
+    else if(d<15)t="Проектный критерий достигнут: шум перекрывает речь на 10 дБ и более.";
+    else t="Запас больше нужного. Но шум не должен мешать людям в соседних помещениях, поэтому лишняя громкость тоже плоха.";
+    $("#dt").textContent=t;}
+  $("#dl").addEventListener("input",dUp);dUp();
+
+  /* ---------- timeline ---------- */
+  $$(".tg").forEach(function(b){b.addEventListener("click",function(){var s=b.closest(".step");s.classList.toggle("open");b.textContent=s.classList.contains("open")?"Свернуть ↑":"Подробнее ↓";setTimeout(onS,50);});});
+  var allOpen=false;
+  $("#tlAll").addEventListener("click",function(){allOpen=!allOpen;steps.forEach(function(s){s.classList.toggle("open",allOpen);$(".tg",s).textContent=allOpen?"Свернуть ↑":"Подробнее ↓";});this.textContent=allOpen?"Свернуть все шаги":"Раскрыть все шаги";setTimeout(onS,50);});
+
+  /* ---------- channels ---------- */
+  var CD=[
+    ["Воздух","Воздушный акустический","Высокая","hi","Распространение звуковых волн в воздухе через двери, окна, щели, вентиляционные каналы","Направленные и миниатюрные микрофоны, диктофоны, «параболические» микрофоны","Звукоизоляция, уплотнение проёмов, глушители в вентиляции, акустическое маскирование","Самый очевидный канал: звук выходит через неплотности в дверях, оконные проёмы, воздуховоды и вентиляцию. Слабое звено — лёгкие элементы с малой массой, то есть двери и окна: их звукоизоляция на 15–30 дБ ниже, чем у капитальной стены."],
+    ["Вибрации","Виброакустический","Средняя","mid","Колебания стен, перекрытий, стёкол, труб, возбуждаемые речью","Контактные микрофоны, электронные стетоскопы","Виброзашумление конструкций, виброизоляция, увеличение массы ограждений","Звуковая волна приводит ограждение в колебательное движение. Колебания идут по перекрытиям, стенам и трубам отопления на значительные расстояния, и их принимают контактным датчиком в соседнем помещении, не нарушая целостности стены."],
+    ["Лазер по стеклу","Оптико-электронный (лазерный)","Средняя","mid","Модуляция отражённого лазерного луча колебаниями оконного стекла","Лазерные микрофоны","Виброзашумление стёкол, плотные шторы, жалюзи, плёнки, многослойное остекление","В проекте угроза исходит из здания напротив. Вибрация стекла от шума существенно превосходит колебания от речи, поэтому виброизлучатели на стекле эффективны против лазерного съёма. Лучше всего работает сочетание нескольких мер."],
+    ["ВТСС","Акустоэлектрический","Средняя","mid","Преобразование звука в электрические сигналы элементами вспомогательных технических средств (телефоны, громкоговорители, датчики)","Подключение к линиям ВТСС, высокочастотное навязывание","Отключение или фильтрация линий, разделительные трансформаторы, замена ВТСС","Телефоны, системы ВКС, громкоговорители, пожарная и охранная сигнализация способны под действием звукового давления вырабатывать электрические сигналы (микрофонный эффект), которые уходят по линиям за пределы контролируемой зоны."],
+    ["Провода и сеть","Проводной (линии связи и электросеть)","Низкая","lo","Передача сигнала по телефонным линиям, силовой и слаботочной проводке","Проводные микрофоны, сетевые закладки","Фильтрация, блокираторы линий, отключение розеток, обследование проводки","Сетевые фильтры, развязывающие трансформаторы и отключение розеток на время переговоров мешают закладкам, использующим силовую сеть. Неиспользуемые линии и розетки отключают, а проводку обследуют."],
+    ["Радио и GSM","Радиоканал","Высокая","hi","Излучение закладных устройств в радиодиапазоне","Радиомикрофоны, GSM-закладки, устройства с передачей через Интернет","Поиск закладок, экранирование, запрет на проносимые электронные устройства","Наиболее опасный на практике канал: закладки передают речь на большие расстояния и прячутся в предметах интерьера, электроприборах, мебели и подарках. Постановка помех в радиодиапазоне ограничена законом, поэтому основной метод — выявление и запрет."]];
+  chipRow($("#cht"),CD.map(function(c){return c[0];}),function(i){var c=CD[i];
+    $("#chd").innerHTML="<span class='tag "+c[3]+"'>Вероятность: "+c[2]+"</span><h3>"+c[1]+"</h3><p>"+c[7]+"</p><div class='kv'><div><span>Физическая основа</span>"+c[4]+"</div><div><span>Типовые средства съёма</span>"+c[5]+"</div><div><span>Основные меры защиты</span>"+c[6]+"</div></div>";},0);
+
+  /* ---------- lab ---------- */
+  var CH=[["air","Воздух"],["vib","Вибрации"],["laser","Лазер по стеклу"],["dev","ВТСС"],["wire","Провода и сеть"],["radio","Радио и GSM"]];
+  var MS=[["Звукоизолирующая дверь",{air:50}],["Акустические излучатели",{air:40}],["Виброизлучатели на конструкциях",{vib:100,air:10}],["Зашумление стекла и шторы",{laser:100,air:10}],["Фильтр и отключение розеток",{wire:85,dev:35}],["Блокиратор линии, отключение ВТСС",{dev:65,wire:15}],["Поиск закладок, шкаф для телефонов",{radio:92}]];
+  var on=MS.map(function(){return false;}),chs=$("#chs"),ms=$("#ms"),fg=$("#fg"),pct=$("#pct"),msg=$("#msg"),lab=$("#lab2"),bars={},shown=0,tw=null,lastV={},mbs=[];
+  CH.forEach(function(c){var d=mk("div","ch","<span>"+c[1]+"</span><div class='tr'><b></b></div><span class='v'>0</span>");chs.appendChild(d);bars[c[0]]=d;});
+  function calc(){var v={},tot=0,weak=null;CH.forEach(function(c){v[c[0]]=0;});MS.forEach(function(m,i){if(on[i])for(var k in m[1])v[k]+=m[1][k];});
+    CH.forEach(function(c){v[c[0]]=Math.min(100,v[c[0]]);var d=bars[c[0]],b=d.querySelector("b");b.style.width=v[c[0]]+"%";b.style.background="hsl("+Math.round(v[c[0]]*1.15)+",68%,46%)";d.querySelector(".v").textContent=v[c[0]];tot+=v[c[0]];if(weak===null||v[c[0]]<v[weak[0]])weak=c;});
+    lastV=v;
+    var avg=Math.round(tot/6),all=on.every(Boolean);
+    fg.style.strokeDashoffset=339.3*(1-avg/100);fg.style.stroke="hsl("+Math.round(avg*1.15)+",68%,46%)";
+    cancelAnimationFrame(tw);var from=shown,st=null;function f(t){if(!st)st=t;var p=Math.min(1,(t-st)/700);shown=Math.round(from+(avg-from)*p);pct.textContent=shown+"%";if(p<1)tw=requestAnimationFrame(f);}tw=requestAnimationFrame(f);
+    msg.textContent=all?"Все меры включены. Но абсолютной защиты не бывает, поэтому в проекте есть измерения и проверки.":avg===0?"Комната открыта для всех каналов. Включите первую меру.":(avg<50?"Часть каналов всё ещё открыта.":"Уже лучше, но слабые места остались.")+" Самое слабое место: «"+weak[1]+"».";
+    lab.classList.remove("win");if(all){void lab.offsetWidth;lab.classList.add("win");}}
+  function setOn(arr){on=MS.map(function(_,i){return typeof arr==="function"?arr(i):arr;});mbs.forEach(function(b,i){b.setAttribute("aria-pressed",on[i]);});calc();}
+  MS.forEach(function(m,i){var b=mk("button","chip",m[0]);b.type="button";b.setAttribute("aria-pressed","false");b.addEventListener("click",function(){on[i]=!on[i];b.setAttribute("aria-pressed",on[i]);calc();});ms.appendChild(b);mbs.push(b);});
+  calc();
+  $("#pAll").addEventListener("click",function(){setOn(true);});
+  $("#pNone").addEventListener("click",function(){setOn(false);$("#log").textContent="Журнал попыток съёма пуст.";});
+  $("#pRnd").addEventListener("click",function(){setOn(function(){return Math.random()<.5;});});
+  $("#pAtk").addEventListener("click",function(){var leaks=0,html="";
+    CH.forEach(function(c){var v=lastV[c[0]],leak=Math.random()*100>=v;if(leak)leaks++;html+="<div>"+c[1]+": "+(leak?"<span class='no'>УТЕЧКА, речь перехвачена</span>":"<span class='ok'>заблокировано</span>")+" (защита "+v+"%)</div>";});
+    html+="<div>— итог: перехвачено каналов "+leaks+" из 6"+(leaks===0?". Разговор остался в комнате.":". Включите больше мер.")+"</div>";
+    $("#log").innerHTML=html;});
+
+  /* ---------- calc ---------- */
+  var FR=[250,500,1000,2000,4000],LV=[58,60,56,50,44];
+  var EL=[["Стена 380 мм",[46,51,57,62,66]],["Окно",[22,26,31,32,38]],["Дверь одинарная",[18,21,24,26,28]],["Звукоизолирующая дверь",[30,35,40,44,46]]];
+  var WK=[["Одинарная дверь",2,2.0],["Звукоизолирующая дверь",3,2.0],["Окно",1,3.6]],wkI=0,cfI=2,ceI=1;
+  function Req(a,k){var Rw=EL[0][1][cfI],Rk=EL[k][1][cfI];return 10*Math.log10(18/((18-a)*Math.pow(10,-0.1*Rw)+a*Math.pow(10,-0.1*Rk)));}
+  function wUp(){var a=+$("#wa").value,k=WK[wkI],Rw=EL[0][1][cfI],Rk=EL[k[1]][1][cfI],R=Req(a,k[1]),t;
+    $("#wav").textContent=f1(a);
+    $("#wr").innerHTML=[["R стены",Rw],["R элемента",Rk],["R общая",f1(R)],["Потеря",f1(Rw-R)]].map(function(x){return "<div>"+x[0]+"<b>"+x[1]+"</b></div>";}).join("");
+    t="Слабое звено («"+k[0].toLowerCase()+"», "+f1(a)+" м² из 18) опускает изоляцию стены с "+Rw+" до "+f1(R)+" дБ.";
+    if(wkI===0)t+=" Со звукоизолирующей дверью той же площади было бы "+f1(Req(a,3))+" дБ. Поэтому дверь заменяют.";
+    if(wkI===2)t+=" Изоляция наружной стены определяется практически целиком окном, поэтому остеклению нужны и пассивные меры, и активное виброзашумление.";
+    $("#wt").textContent=t;}
+  function cUp(){var R=EL[ceI][1][cfI],lv=LV[cfI],lp=lv-R,ls=lp+10,v;
+    $("#cfm").innerHTML="Lп = Lв − R = "+lv+" − "+R+" = <b>"+sg(lp)+" дБ</b><br>Lш ≥ Lп + 10 = <b>"+sg(ls)+" дБ</b>";
+    $("#cr").innerHTML=[["Lв",lv],["R",R],["Lп",sg(lp)],["Lш не менее",sg(ls)]].map(function(x){return "<div>"+x[0]+"<b>"+x[1]+"</b></div>";}).join("");
+    v=ls<=25?"Нужный шум ниже типичного фона смежных помещений: преграда справляется почти сама.":ls>=45?"Нужен очень громкий шум. Это неприемлемо для комфорта людей рядом, значит элемент нужно менять или усиливать.":"Нужен заметный шум: ставят излучатели прямо на этот элемент.";
+    $("#cv2").textContent=v;
+    $("#cb").innerHTML=FR.map(function(f,i){var r=EL[ceI][1][i],p=LV[i]-r,s=p+10,w1=Math.max(2,Math.min(100,p/60*100)),w2=Math.max(2,Math.min(100,s/60*100));
+      return "<div class='b2'"+(i===cfI?" style='font-weight:700'":"")+"><span>"+f+" Гц</span><div class='st'><i class='s' style='width:"+w1+"%'></i><i class='n' style='width:"+w2+"%'></i></div><span>"+sg(p)+" / "+sg(s)+"</span></div>";}).join("");
+    wUp();}
+  chipRow($("#cf"),FR.map(function(f){return f+" Гц";}),function(i){cfI=i;cUp();},2);
+  chipRow($("#ce"),EL.map(function(e){return e[0];}),function(i){ceI=i;cUp();},1);
+  chipRow($("#wm"),WK.map(function(w){return w[0];}),function(i){wkI=i;$("#wa").value=WK[i][2];wUp();},0);
+  $("#wa").addEventListener("input",wUp);
+  var t5=$("#t5"),t5Built=false;
+  $("#t5b").addEventListener("click",function(){
+    if(!t5Built){t5Built=true;var h="<table><thead><tr><th>Элемент / показатель, дБ</th>"+FR.map(function(f){return "<th>"+f+"</th>";}).join("")+"</tr></thead><tbody><tr><td>Речь у ограждения Lв</td>"+LV.map(function(x){return "<td>"+x+"</td>";}).join("")+"</tr>";
+      EL.forEach(function(e){h+="<tr><td>"+e[0]+": Lп</td>"+e[1].map(function(r,i){var p=LV[i]-r;return "<td"+(p<0?" class='neg'":"")+">"+sg(p)+"</td>";}).join("")+"</tr><tr><td>"+e[0]+": Lш не менее</td>"+e[1].map(function(r,i){var s=LV[i]-r+10;return "<td"+(s<0?" class='neg'":s>=45?" class='hot'":"")+">"+sg(s)+"</td>";}).join("")+"</tr>";});
+      t5.innerHTML=h+"</tbody></table>";}
+    var open=t5.hidden;t5.hidden=!open;this.setAttribute("aria-expanded",open);this.textContent=open?"Скрыть таблицу 5":"Показать таблицу 5 целиком";});
+
+  /* ---------- threats ---------- */
+  var TH=[["Воздушный акустический","Прослушивание через дверь, вентиляцию, при помощи диктофона","Высокая","Звукоизолирующая дверь, глушители, акустические излучатели"],["Виброакустический","Контактный микрофон на смежной стене, потолке, трубах","Средняя","Виброизлучатели на конструкциях"],["Оптико-электронный","Лазерный микрофон из здания напротив","Средняя","Виброзашумление стекла, жалюзи"],["Акустоэлектрический","Съём с линии ВКС, телефона, проектора","Средняя","Отключение и фильтрация линий"],["Радиоканал и мобильные устройства","Радио- и GSM-закладки, смартфоны участников","Высокая","Поиск закладок, шкаф для телефонов, режим"],["Сеть электропитания","Закладки с передачей по силовой сети","Низкая","Сетевой фильтр, отключение розеток"]];
+  var PC={"Высокая":"hi","Средняя":"mid","Низкая":"lo"},TF=["Все","Высокая","Средняя","Низкая"];
+  chipRow($("#thf"),TF.map(function(f){var n=f==="Все"?TH.length:TH.filter(function(t){return t[2]===f;}).length;return f+" · "+n;}),function(i){
+    $("#thr").innerHTML=TH.filter(function(t){return i===0||t[2]===TF[i];}).map(function(t){return "<div class='tc'><div class='row'><h3>"+t[0]+"</h3><span class='tag "+PC[t[2]]+"'>"+t[2]+"</span></div><p>Как: "+t[1]+"</p><p class='m'>Мера: "+t[3]+"</p></div>";}).join("");},0);
+
+  /* ---------- budget ---------- */
+  var BI=[["Система виброакустического зашумления (генератор, излучатели, комплект кабелей)",180],["Звукоизолирующая дверь с монтажом",120],["Дополнительное остекление или защитная плёнка, шторы",60],["Сетевой фильтр и устройство отключения розеток",25],["Шкаф для сдачи мобильных устройств",15],["Индикатор электромагнитного поля",35],["Монтаж и пусконаладочные работы",50],["Измерения и подготовка к аттестации",40]];
+  var ST1=[0,1,3,4,6],bon=BI.map(function(){return false;}),bbs=[],TOTAL=525;
+  function money(n){return String(n*1000).replace(/\B(?=(\d{3})+(?!\d))/g," ")+" ₽";}
+  function bUp(){var s=0;BI.forEach(function(b,i){if(bon[i])s+=b[1];});
+    $("#bt").textContent=money(s);
+    $("#bst").innerHTML=BI.map(function(b,i){return bon[i]?"<i style='width:"+(b[1]/TOTAL*100)+"%;background:hsl("+(i*42+210)%360+",65%,55%)'></i>":"";}).join("");
+    var sel=bon.map(function(x,i){return x?i:-1;}).filter(function(i){return i>=0;}),t;
+    if(s===0)t="Ничего не выбрано.";
+    else if(s===TOTAL)t="Это 100 % бюджета, ровно как в таблице 7. Система зашумления и дверь вместе — 300 тыс., то есть больше половины.";
+    else if(sel.join()===ST1.join())t="Этап 1: 390 тыс. руб. Остаётся остекление, индикатор поля и измерения — 135 тыс.";
+    else t=Math.round(s/TOTAL*100)+" % от полного бюджета проекта.";
+    $("#bn").textContent=t;}
+  BI.forEach(function(b,i){var e=mk("button","bi","<span class='ck'>✓</span><span class='t'>"+b[0]+"</span><span class='s'>"+b[1]+" тыс.</span>");e.type="button";e.setAttribute("aria-pressed","false");e.addEventListener("click",function(){bon[i]=!bon[i];e.setAttribute("aria-pressed",bon[i]);bUp();});$("#bl").appendChild(e);bbs.push(e);});
+  function bSet(fn){bon=BI.map(function(_,i){return fn(i);});bbs.forEach(function(e,i){e.setAttribute("aria-pressed",bon[i]);});bUp();}
+  $("#bS1").addEventListener("click",function(){bSet(function(i){return ST1.indexOf(i)>=0;});});
+  $("#bAll").addEventListener("click",function(){bSet(function(){return true;});});
+  $("#bNone").addEventListener("click",function(){bSet(function(){return false;});});
+  bUp();
+
+  /* ---------- variants ---------- */
+  var VR=[["1. Только пассивные","Звукоизолирующая дверь, второе остекление, уплотнение проёмов","Достаточная по воздушному акустическому каналу, слабая по виброакустическому и лазерному",250,"Не рекомендуется","bad","Не обеспечивает защиты от контактных датчиков и лазерного съёма: строительные меры не подавляют вибрации конструкций полностью."],["2. Только активные","Генератор шума, излучатели, фильтры, организационные меры","Высокая по большинству каналов, но повышенный шум в районе двери",305,"Допустим как временное решение","mid","Требует высоких уровней шума в районе двери, что неприемлемо для персонала, работающего в коридоре."],["3. Комбинированный","Все меры, перечисленные в таблице 6","Высокая по всем рассмотренным каналам при умеренном уровне шума",525,"Рекомендуется","rec","Несмотря на наибольшую стоимость, позволяет достичь необходимой защищённости при умеренной мощности излучателей, поэтому принят для реализации."]];
+  var vbs=VR.map(function(v,i){var b=mk("button","vc "+v[5],"<h3>"+v[0]+"</h3><div class='note'>"+v[1]+"</div><div class='cost'>~"+v[3]+" тыс. руб.</div><div class='vcost'><i style='width:"+(v[3]/525*100)+"%'></i></div><p class='vr' style='margin:10px 0 0'>"+v[4]+"</p>");b.type="button";b.setAttribute("aria-pressed","false");b.addEventListener("click",function(){pressed(vbs,i);vShow(i);});$("#vt2").appendChild(b);return b;});
+  function vShow(i){var v=VR[i];$("#vd").innerHTML="<span class='sn'>ЗАЩИЩЁННОСТЬ</span><p style='margin:4px 0 12px;font-weight:700'>"+v[2]+"</p><span class='sn'>ПОЧЕМУ ТАК</span><p style='margin:4px 0 0;color:var(--mute)'>"+v[6]+"</p>";}
+  pressed(vbs,2);vShow(2);
+
+  /* ---------- regime protocol ---------- */
+  var PR=["Ответственный сотрудник открывает помещение, проверяет целостность пломб и отсутствие признаков проникновения","Визуально осматривает помещение, мебель и розетки, при необходимости использует индикатор электромагнитного поля","Участники сдают мобильные телефоны, смарт-часы и другие электронные устройства в шкаф","Закрываются окна, шторы и дверь, отключаются розетки и неиспользуемые ВТСС","Включается система зашумления, проверяется индикация исправности","Проводятся переговоры, вход и выход участников фиксируются в журнале","После окончания система отключается, помещение осматривается, запирается и опечатывается, делается запись в журнале"];
+  var pon=PR.map(function(){return false;}),pbs=[];
+  function prUp(){var n=pon.filter(Boolean).length,first5=pon.slice(0,5).every(Boolean),nx=pon.indexOf(false),t;
+    $("#prb").style.width=(n/PR.length*100)+"%";
+    if(n===PR.length)t="Протокол выполнен целиком: помещение опечатано, запись в журнале сделана.";
+    else if(first5)t="Комната готова. Можно начинать переговоры.";
+    else t="Выполнено "+n+" из "+PR.length+(nx>=0?". Дальше: шаг "+(nx+1)+".":".");
+    $("#prs").textContent=t;}
+  PR.forEach(function(s,i){var b=mk("button","pst","<span class='n'>"+(i+1)+"</span><span>"+s+"</span>");b.type="button";b.setAttribute("aria-pressed","false");b.addEventListener("click",function(){pon[i]=!pon[i];b.setAttribute("aria-pressed",pon[i]);prUp();});$("#pr").appendChild(b);pbs.push(b);});
+  $("#prR").addEventListener("click",function(){pon=PR.map(function(){return false;});pbs.forEach(function(b){b.setAttribute("aria-pressed","false");});prUp();});
+  prUp();
+  var CL=[["Проверка целостности пломб, замков и состояния двери и уплотнителей","Ежедневно","Сотрудник СБ"],["Проверка работоспособности генератора шума и излучателей (индикация, самотестирование)","Перед каждыми переговорами","Сотрудник СБ"],["Измерение уровней шума в контрольных точках и сравнение с расчётными значениями","Ежеквартально","Специалист по ТЗИ"],["Обследование помещения на наличие закладных устройств (визуально и приборами)","Ежеквартально и перед важными мероприятиями","Специалист по ТЗИ"],["Проверка отключения неиспользуемых ВТСС, розеток и линий","Перед каждыми переговорами","Сотрудник СБ"],["Контроль сдачи мобильных устройств в шкаф","При каждом входе","Сотрудник СБ"],["Проверка журнала посещений и списка допущенных лиц","Ежемесячно","Руководитель СБ"],["Внеплановая проверка после ремонта, замены мебели, остекления, оборудования","По факту изменений","Специалист по ТЗИ"],["Проверка срока действия сертификатов и состояния оборудования, ТО","Ежегодно","Руководитель СБ"]];
+  var CF=["Все","Сотрудник СБ","Специалист по ТЗИ","Руководитель СБ"];
+  chipRow($("#cl"),CF,function(k){$("#clb").innerHTML=CL.map(function(r,i){return k===0||r[2]===CF[k]?"<tr><td>"+(i+1)+"</td><td style='text-align:left'>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td></tr>":"";}).join("");},0);
+
+  /* ---------- attestation ---------- */
+  var AT=[["Заявка и знакомство с помещением","Подача заявки на аттестацию и предварительное ознакомление с помещением и документацией: техническим паспортом, схемой размещения средств защиты."],["Программа и методика испытаний","Разработка программы и методики аттестационных испытаний."],["Спецпроверки и измерения","Проведение специальных проверок и измерений: оценка звукоизоляции ограждений и уровней маскирующего шума в контрольных точках, выявление закладных устройств."],["Протокол и заключение","Анализ результатов и оформление протокола испытаний и заключения."],["Аттестат соответствия","Выдача аттестата соответствия и постановка помещения на контроль. Аттестат даёт право вести в помещении конфиденциальные переговоры."],["Инспекционный контроль","Периодический инспекционный контроль в течение срока действия аттестата. Срок ограничен (как правило, не более трёх лет), затем проводится повторная аттестация."]];
+  var aI=0;$("#as").innerHTML=AT.map(function(){return "<i></i>";}).join("");
+  function aUp(){$$("#as i").forEach(function(e,i){e.classList.toggle("d",i<=aI);});$("#an").textContent="ЭТАП "+(aI+1)+" ИЗ "+AT.length;$("#at").textContent=AT[aI][0];$("#ad").textContent=AT[aI][1];$("#aP").disabled=aI===0;$("#aN").disabled=aI===AT.length-1;}
+  $("#aP").addEventListener("click",function(){if(aI>0){aI--;aUp();}});$("#aN").addEventListener("click",function(){if(aI<AT.length-1){aI++;aUp();}});aUp();
+  var KD=["Приказ о назначении ответственного за помещение","Перечень лиц, допущенных к проведению переговоров","Инструкция по эксплуатации","Технический паспорт помещения","Сертификаты на средства защиты","Журналы учёта"],kon=KD.map(function(){return false;});
+  function kUp(){var n=kon.filter(Boolean).length;$("#kds").textContent=n===KD.length?"Комплект собран. Можно подавать заявку на аттестацию.":"Собрано "+n+" из "+KD.length+".";}
+  KD.forEach(function(s,i){var b=mk("button","pst","<span class='n'>✓</span><span>"+s+"</span>");b.type="button";b.setAttribute("aria-pressed","false");b.addEventListener("click",function(){kon[i]=!kon[i];b.setAttribute("aria-pressed",kon[i]);kUp();});$("#kd").appendChild(b);});kUp();
+
+  /* ---------- plan ---------- */
+  var PT=[["Коридор, 1 м от двери","Уровень речи и шума в октавных полосах","Lш ≥ Lп + 10 дБ","Измерительный микрофон с октавными фильтрами (шумомер-анализатор)",160,274],["Снаружи здания, 1 м от окна","Уровень речи и шума в октавных полосах","Lш ≥ Lп + 10 дБ","Измерительный микрофон с октавными фильтрами (шумомер-анализатор)",180,28],["Смежное помещение, 1 м от общей стены","Уровень речи и шума в октавных полосах","Lш ≥ Lп + 10 дБ","Измерительный микрофон с октавными фильтрами (шумомер-анализатор)",322,100],["Помещения сверху и снизу, под потолком и над полом","Уровень речи и шума в октавных полосах","Lш ≥ Lп + 10 дБ","Измерительный микрофон с октавными фильтрами (шумомер-анализатор)",112,110],["Стекло, стена, труба в переговорной","Виброускорение тестового сигнала и шума","Шум превышает сигнал не менее чем на 10 дБ","Виброакселерометр и анализатор спектра",248,102],["Розетки и линии, выходящие из помещения","Напряжение наводки","Не выше нормативного значения","",112,192]];
+  var NS="http://www.w3.org/2000/svg",hg=$("#hp"),pgs=[];
+  function pShow(i){pgs.forEach(function(g,j){g.classList.toggle("sel",i===j);});var p=PT[i];
+    $("#pd").innerHTML="<span class='sn'>ТОЧКА "+(i+1)+" ИЗ "+PT.length+"</span><h3 style='font:700 20px var(--sans);margin:6px 0 10px'>"+p[0]+"</h3><div class='kv'><div><span>Что измеряют</span>"+p[1]+"</div><div><span>Критерий</span>"+p[2]+"</div>"+(p[3]?"<div><span>Чем</span>"+p[3]+"</div>":"")+"</div><p class='note' style='margin:0'>Если критерий не выполнен, корректируют эквалайзер генератора, положение излучателей или усиливают пассивную защиту, затем измеряют снова.</p>";}
+  PT.forEach(function(p,i){var g=document.createElementNS(NS,"g");g.setAttribute("class","hot");g.setAttribute("tabindex","0");g.setAttribute("role","button");g.setAttribute("aria-label","Контрольная точка "+(i+1)+": "+p[0]);
+    var c=document.createElementNS(NS,"circle");c.setAttribute("cx",p[4]);c.setAttribute("cy",p[5]);c.setAttribute("r",15);
+    var t=document.createElementNS(NS,"text");t.setAttribute("x",p[4]);t.setAttribute("y",p[5]);t.textContent=i+1;
+    g.appendChild(c);g.appendChild(t);g.addEventListener("click",function(){pShow(i);});g.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pShow(i);}});hg.appendChild(g);pgs.push(g);});
+  pShow(0);
+
+  /* ---------- counters ---------- */
+  var nums=$$("[data-to]"),done=false;
+  function count(){if(done)return;done=true;nums.forEach(function(n){var to=+n.dataset.to;if(reduce){n.textContent=to;return;}var st=null;function f(ms){if(!st)st=ms;var p=Math.min(1,(ms-st)/1400);n.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f);}requestAnimationFrame(f);});}
+  if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){count();io.disconnect();}},{threshold:.4});io.observe($("#nums"));}else count();
+
+  /* ---------- norms ---------- */
+  var NM=[["Федеральный закон № 149-ФЗ от 27.07.2006","«Об информации, информационных технологиях и о защите информации»: обязывает обладателя информации принимать меры по её защите от неправомерного доступа, уничтожения, модифицирования и иных неправомерных действий."],["Федеральный закон № 98-ФЗ от 29.07.2004","О коммерческой тайне: требует от обладателя информации установить режим коммерческой тайны и принять меры по охране её конфиденциальности."],["Закон РФ № 5485-1 от 21.07.1993","О государственной тайне: определяет порядок допуска, требования к режиму секретности и к помещениям, в которых ведутся секретные переговоры."],["Указ Президента № 188 от 06.03.1997","Перечень сведений конфиденциального характера."],["Доктрина информационной безопасности (Указ № 646 от 05.12.2016)","Стратегические приоритеты в области информационной безопасности."],["СТР-К (приказ Гостехкомиссии России № 76 от 02.03.2001)","Методическая основа технической защиты. Определяет требования к защите информации, обрабатываемой техническими средствами, и к защите выделенных помещений для конфиденциальных мероприятий."],["Положение по аттестации объектов информатизации","Порядок проверки соответствия объекта установленным требованиям безопасности информации."],["ГОСТ Р 50922-2006 и ГОСТ Р 51275-2006","Термины и определения; объект информатизации и факторы, воздействующие на информацию."],["ГОСТ Р 50840-95","Методы оценки качества, разборчивости и узнаваемости речи при передаче по трактам связи."],["СП 51.13330.2011 «Защита от шума»","Требования к звукоизоляции ограждающих конструкций; значения индекса Rw для типовых конструкций."]];
+  $("#nm").innerHTML=NM.map(function(n){return "<details class='dt'><summary>"+n[0]+"</summary><div>"+n[1]+"</div></details>";}).join("");
+
+  /* ---------- world ---------- */
+  var T=[["Удалёнка и видеосвязь","Совещания идут через видеоконференции, а комната с аппаратурой ВКС становится частью канала утечки. Колонки, микрофоны и камеры — вспомогательные технические средства, их тоже нужно учитывать в защите."],["Смартфон в кармане","Любой телефон способен записать и передать звук. Поэтому в проекте есть шкаф для сдачи устройств: самая простая мера закрывает самую частую угрозу."],["Дешёвые закладки","Радиомикрофоны и устройства с передачей по сотовой сети стали маленькими и доступными. Защита, рассчитанная только на сложную технику, уже не подходит."],["Речь превращается в текст","Современные программы быстро переводят запись в текст, который можно искать по словам. Утёкший разговор теперь легче разобрать и использовать, чем раньше."],["Закон и ответственность","Организации обязаны охранять конфиденциальную информацию: коммерческую тайну, персональные данные, служебные сведения. Защищённая комната помогает выполнить эти требования."]];
+  var panel=$("#panel");
+  chipRow($("#chips"),T.map(function(t){return t[0];}),function(i){var n=panel.cloneNode(false);n.innerHTML="<h3></h3><p></p>";n.firstChild.textContent=T[i][0];n.lastChild.textContent=T[i][1];panel.parentNode.replaceChild(n,panel);panel=n;},0);
+
+  /* ---------- quiz ---------- */
+  var Q=[["На сколько дБ примерно растёт изоляция воздушного шума при удвоении массы преграды?",["на 3 дБ","на 6 дБ","на 20 дБ","не меняется"],1,"Закон массы: при удвоении массы единицы площади или частоты звука изоляция растёт примерно на 6 дБ."],["Какая полоса частот — основная информативная часть речи?",["20–300 Гц","300–3400 Гц","5–10 кГц","10–20 кГц"],1,"Именно полоса 300–3400 Гц используется в телефонной связи."],["Что в расчётной комнате является самым слабым звеном по воздушному каналу?",["Кирпичная стена 380 мм","Перекрытие","Одинарная дверь и окно","Шкаф для телефонов"],2,"Малая по площади, но слабая дверь способна свести на нет изоляцию капитальной стены. Окно — второе слабое место."],["Какой запас шума над речью принят проектным критерием работы?",["Δ = 0 дБ","Δ = 3 дБ","Δ = 10 дБ","Δ = 30 дБ"],2,"Lш ≥ Lп + 10 дБ в каждой октавной полосе. Это учебный инженерный критерий."],["Какой вариант защиты рекомендован в работе?",["Только пассивный","Только активный","Комбинированный","Защита не нужна"],2,"Комбинированный: около 525 тыс. руб., высокая защищённость по всем каналам при умеренном шуме."],["На какой срок, как правило, выдаётся аттестат соответствия?",["Не более месяца","Не более трёх лет","Бессрочно","Ровно десять лет"],1,"Срок ограничен: как правило, не более трёх лет, затем проводится повторная аттестация."]];
+  var qI=0,qS=0,qz=$("#qz");
+  function qShow(){
+    if(qI>=Q.length){var m=qS===Q.length?"Безупречно. Тишина в надёжных руках.":qS>=4?"Хороший результат. Загляните в разделы, где ошиблись.":"Есть куда расти: пролистайте страницу и попробуйте ещё раз.";
+      qz.innerHTML="<span class='sn'>ИТОГ</span><p class='big2' style='margin:10px 0'>"+qS+" из "+Q.length+"</p><p>"+m+"</p><button class='btn' type='button' id='qR'>Пройти заново</button>";$("#qR").addEventListener("click",function(){qI=0;qS=0;qShow();});return;}
+    var q=Q[qI];qz.innerHTML="<span class='sn'>ВОПРОС "+(qI+1)+" ИЗ "+Q.length+"</span><p class='qq'>"+q[0]+"</p><div id='qo'></div><p class='qe' id='qe' aria-live='polite'></p><button class='btn' type='button' id='qN' hidden>Дальше →</button>";
+    var bs=q[1].map(function(o,i){var b=mk("button","qo",o);b.type="button";b.addEventListener("click",function(){
+      bs.forEach(function(x,j){x.disabled=true;if(j===q[2])x.classList.add("right");});
+      if(i===q[2])qS++;else b.classList.add("wrong");
+      $("#qe").textContent=(i===q[2]?"Верно. ":"Не совсем. ")+q[3];var n=$("#qN");n.hidden=false;n.textContent=qI===Q.length-1?"Результат →":"Дальше →";n.focus();});$("#qo").appendChild(b);return b;});
+    $("#qN").addEventListener("click",function(){qI++;qShow();});}
+  qShow();
+
+  /* ---------- glossary ---------- */
+  var GL=[["ВКС","видеоконференцсвязь"],["ВП","выделенное помещение"],["ВТСС","вспомогательные технические средства и системы"],["ГОСТ Р","национальный стандарт Российской Федерации"],["ГСМ (GSM)","стандарт сотовой связи, используемый в закладных устройствах с передачей по сотовой сети"],["СБ","служба безопасности"],["СТР-К","специальные требования и рекомендации по технической защите конфиденциальной информации"],["ТЗИ","техническая защита информации"],["ФСТЭК России","Федеральная служба по техническому и экспортному контролю"],["R","звукоизоляция ограждающей конструкции, дБ"],["Rw","индекс изоляции воздушного шума, дБ"],["Lв, Lп, Lш","уровни речи у ограждения, речи в контрольной точке и маскирующего шума, дБ"]];
+  function gUp(){var q=$("#gs").value.trim().toLowerCase(),r=GL.filter(function(g){return !q||(g[0]+" "+g[1]).toLowerCase().indexOf(q)>=0;});
+    $("#gl").innerHTML=r.length?r.map(function(g){return "<div><b>"+g[0]+"</b>"+g[1]+"</div>";}).join(""):"<div>Ничего не найдено.</div>";}
+  $("#gs").addEventListener("input",gUp);gUp();
+
+  /* ---------- sources + footer buttons ---------- */
+  var SRC=["Об информации, информационных технологиях и о защите информации: Федеральный закон от 27.07.2006 № 149-ФЗ.","О коммерческой тайне: Федеральный закон от 29.07.2004 № 98-ФЗ.","О государственной тайне: Закон Российской Федерации от 21.07.1993 № 5485-1.","Об утверждении Перечня сведений конфиденциального характера: Указ Президента Российской Федерации от 06.03.1997 № 188.","Об утверждении Доктрины информационной безопасности Российской Федерации: Указ Президента Российской Федерации от 05.12.2016 № 646.","Специальные требования и рекомендации по технической защите конфиденциальной информации (СТР-К): утв. приказом Гостехкомиссии России от 02.03.2001 № 76.","Положение по аттестации объектов информатизации по требованиям безопасности информации: утв. Гостехкомиссией России 25.11.1994.","ГОСТ Р 50922-2006. Защита информации. Основные термины и определения. М.: Стандартинформ, 2008.","ГОСТ Р 51275-2006. Защита информации. Объект информатизации. Факторы, воздействующие на информацию. Общие положения. М.: Стандартинформ, 2006.","ГОСТ Р 50840-95. Передача речи по трактам связи. Методы оценки качества, разборчивости и узнаваемости. М.: Госстандарт России, 1995.","СП 51.13330.2011. Защита от шума. Актуализированная редакция СНиП 23-03-2003. М.: Минрегион России, 2011.","Бузов Г. А., Калинин С. В., Кондратьев А. В. Защита от утечки информации по техническим каналам: учеб. пособие. М.: Горячая линия – Телеком, 2005.","Железняк В. К. Защита информации от утечки по техническим каналам: учеб. пособие. СПб.: ГУАП, 2006.","Зайцев А. П., Шелупанов А. А., Мещеряков Р. В. и др. Технические средства и методы защиты информации: учебник для вузов. М.: Машиностроение, 2009.","Мельников В. П., Клейменов С. А., Петраков А. М. Информационная безопасность и защита информации: учеб. пособие. М.: Академия, 2008.","Торокин А. А. Инженерно-техническая защита информации: учеб. пособие. М.: Гелиос АРВ, 2005.","Хорев А. А. Техническая защита информации: учеб. пособие. Т. 1. Технические каналы утечки информации. М.: НПЦ «Аналитика», 2008.","Ярочкин В. И. Информационная безопасность: учебник для студентов вузов. М.: Академический Проект, 2004."];
+  $("#src").innerHTML=SRC.map(function(s){return "<li>"+s+"</li>";}).join("");
+  function copy(t,ok){try{navigator.clipboard.writeText(t).then(function(){toast(ok);},function(){toast("Не удалось скопировать");});}catch(e){toast("Не удалось скопировать");}}
+  $("#cq").addEventListener("click",function(){copy("«Лучшая защита та, о которой никто не узнает.» — Д. Н. Доржиев, «Тишина как технология»",  "Цитата скопирована");});
+  $("#sh").addEventListener("click",function(){var u=location.href;if(navigator.share){navigator.share({title:document.title,url:u}).catch(function(){});}else copy(u,"Ссылка скопирована");});
+  $("#pr2").addEventListener("click",function(){window.print();});
+  $("#rp").addEventListener("click",function(){$("#path").scrollIntoView({behavior:reduce?"auto":"smooth"});});
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  if(!window.THREE)return;
+  var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var hero=document.querySelector(".hero"),cv2=document.getElementById("cv"),nb=document.getElementById("nb"),ren;
+  try{ren=new THREE.WebGLRenderer({antialias:true});}catch(e){return;}
+  window.__gl=true;cv2.style.display="none";
+  ren.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+  var el=ren.domElement;el.setAttribute("aria-hidden","true");el.style.cssText="position:absolute;inset:0;width:100%;height:100%";hero.insertBefore(el,hero.firstChild);
+  var sc=new THREE.Scene();sc.background=new THREE.Color(0x0a1230);sc.fog=new THREE.Fog(0x0a1230,12,34);
+  var cam=new THREE.PerspectiveCamera(55,1,.1,80);
+  function rs(){var w=hero.clientWidth,h=hero.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+  rs();window.addEventListener("resize",rs);
+  function edges(w,h,d,x,c,o){var g=new THREE.EdgesGeometry(new THREE.BoxGeometry(w,h,d));var m=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:c,transparent:true,opacity:o}));m.position.x=x;sc.add(m);return m;}
+  edges(10,4,6,-5,0xffb84d,.55);edges(10,4,6,5,0x3fd6ee,.22);
+  for(var gx=-10;gx<=10;gx+=2){var gl=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(.001,6)),new THREE.LineBasicMaterial({color:0x2a3a74,transparent:true,opacity:.0}));}
+  var grid=new THREE.GridHelper(24,24,0x2a3a74,0x1a2650);grid.position.y=-2;sc.add(grid);
+  var wallM=new THREE.MeshBasicMaterial({color:0xeaf0ff,transparent:true,opacity:.28,depthWrite:false});
+  var wall=new THREE.Mesh(new THREE.BoxGeometry(.25,4,6),wallM);sc.add(wall);edges(.25,4,6,0,0xeaf0ff,.9);
+  var src=new THREE.Mesh(new THREE.SphereGeometry(.28,24,16),new THREE.MeshBasicMaterial({color:0xffb84d}));src.position.set(-9.2,0,0);sc.add(src);
+  var halo=new THREE.Mesh(new THREE.RingGeometry(.4,.46,48),new THREE.MeshBasicMaterial({color:0xffb84d,transparent:true,opacity:.6,side:THREE.DoubleSide}));halo.position.copy(src.position);halo.rotation.y=Math.PI/2;sc.add(halo);
+  var N=1700,sp=new Float32Array(N*3),sc3=new Float32Array(N*3),vx=new Float32Array(N),ph=new Float32Array(N),al=new Float32Array(N),ps=new Uint8Array(N),cr=new Uint8Array(N);
+  function reset(i,spread){sp[i*3]=spread?-9+Math.random()*9:-9.2;sp[i*3+1]=(Math.random()-.5)*2.6;sp[i*3+2]=(Math.random()-.5)*4.4;vx[i]=.04+Math.random()*.07;ph[i]=Math.random()*6;al[i]=1;ps[i]=Math.random()<.14?1:0;cr[i]=0;}
+  for(var i=0;i<N;i++)reset(i,true);
+  var g1=new THREE.BufferGeometry();g1.setAttribute("position",new THREE.BufferAttribute(sp,3));g1.setAttribute("color",new THREE.BufferAttribute(sc3,3));
+  var P1=new THREE.Points(g1,new THREE.PointsMaterial({size:.11,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));sc.add(P1);
+  var M=900,np=new Float32Array(M*3);for(var j=0;j<M;j++){np[j*3]=.5+Math.random()*9;np[j*3+1]=(Math.random()-.5)*3.8;np[j*3+2]=(Math.random()-.5)*5.8;}
+  var g2=new THREE.BufferGeometry();g2.setAttribute("position",new THREE.BufferAttribute(np,3));
+  var P2=new THREE.Points(g2,new THREE.PointsMaterial({size:.09,color:0x3fd6ee,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));P2.visible=false;sc.add(P2);
+  var mx=0,my=0;window.addEventListener("pointermove",function(e){mx=e.clientX/window.innerWidth-.5;my=e.clientY/window.innerHeight-.5;});
+  var t0=0,cx=0,cy=0;
+  function step(ms){
+    var t=ms/1000,sh=nb.getAttribute("aria-pressed")==="true",f=Math.min(1.4,window.scrollY/Math.max(1,window.innerHeight));
+    if(f<1.3){
+      for(var i=0;i<N;i++){var k=i*3;ph[i]+=.08;sp[k]+=vx[i];sp[k+1]+=Math.sin(ph[i])*.012;sp[k+2]+=Math.cos(ph[i]*.8)*.012;
+        if(vx[i]>0&&!cr[i]&&sp[k]>=0){cr[i]=1;if(!ps[i]){vx[i]*=-.45;}}
+        if(cr[i]&&ps[i]&&sh){sp[k+1]+=(Math.random()-.5)*.22;sp[k+2]+=(Math.random()-.5)*.22;al[i]-=.012;}
+        if(vx[i]<0)al[i]-=.01;
+        if(sp[k]>10||sp[k]<-10.5||al[i]<=0)reset(i,false);
+        var a=Math.max(0,al[i]);sc3[k]=1*a;sc3[k+1]=.72*a;sc3[k+2]=.3*a;}
+      g1.attributes.position.needsUpdate=true;g1.attributes.color.needsUpdate=true;
+      P2.visible=sh;if(sh){for(var j=0;j<M;j++){var q=j*3;np[q]+=(Math.random()-.5)*.14;np[q+1]+=(Math.random()-.5)*.14;np[q+2]+=(Math.random()-.5)*.14;if(np[q]<.4)np[q]=.4;if(np[q]>10)np[q]=10;if(Math.abs(np[q+1])>1.95)np[q+1]*=.9;if(Math.abs(np[q+2])>2.9)np[q+2]*=.9;}g2.attributes.position.needsUpdate=true;}
+      wallM.color.setHex(sh?0x3fd6ee:0xeaf0ff);wallM.opacity=sh?.35+.15*Math.sin(t*4):.28;
+      var hs=1+((t*1.4)%1)*2.2;halo.scale.set(hs,hs,hs);halo.material.opacity=.7*(1-((t*1.4)%1));
+      cx+=(mx-cx)*.05;cy+=(my-cy)*.05;
+      var a2=-.45+.35*Math.sin(t*.18)+cx*1.1+f*1.1,r=13-f*4,y=2.1-cy*2.2-f*.8;
+      cam.position.set(Math.sin(a2)*r-3,y,Math.cos(a2)*r);cam.lookAt(-1.5,0,0);
+      ren.render(sc,cam);}
+    if(!reduce)requestAnimationFrame(step);}
+  if(reduce){for(var z=0;z<60;z++)step(z*16);}else requestAnimationFrame(step);
+  nb.addEventListener("click",function(){if(reduce)step(1000);});
+})();
+</script>
+</body></html>
